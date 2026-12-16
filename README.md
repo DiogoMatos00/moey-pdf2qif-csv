@@ -13,7 +13,7 @@
 ### Features
 
 - Reads every transaction from one or more moey! PDF statements.
-- Writes a clean CSV: ISO dates, signed amounts, booking **and** value date, debit/credit type and the source file.
+- Writes a clean CSV: ISO dates, signed amounts, running balance, booking **and** value date, debit/credit type and the source file.
 - `--merge` combines several statements into one file, sorted by date.
 - QIF output is still available with `--format qif`.
 - **Runs fully offline:** your statements never leave your machine.
@@ -72,6 +72,7 @@ UTF-8, comma-separated, with a header row:
 | `value_date` | `2025-02-03` | Value date (ISO 8601) |
 | `description` | `COMPRA CONTINENTE LISBOA` | Multi-line descriptions are joined into one line |
 | `amount` | `-1234.56` | Signed, dot as decimal separator |
+| `balance` | `1987.70` | Account balance after the transaction, as printed on the statement |
 | `type` | `debit` | `debit` or `credit` |
 | `source` | `extrato-2025-02.pdf` | The PDF the transaction came from |
 
@@ -87,7 +88,7 @@ UTF-8, comma-separated, with a header row:
 ### Funcionalidades
 
 - Lê todos os movimentos de um ou mais extratos moey! em PDF.
-- Gera um CSV limpo: datas ISO, valores com sinal, data de movimento **e** data valor, tipo débito/crédito e o ficheiro de origem.
+- Gera um CSV limpo: datas ISO, valores com sinal, saldo, data de movimento **e** data valor, tipo débito/crédito e o ficheiro de origem.
 - `--merge` junta vários extratos num só ficheiro, ordenado por data.
 - Continua a ser possível gerar QIF com `--format qif`.
 - **Funciona totalmente offline:** os extratos nunca saem do teu computador.
@@ -128,7 +129,7 @@ pip install -r requirements.txt
 
 ### Formato do CSV
 
-UTF-8, separado por vírgulas, com cabeçalho: `date` (data de movimento), `value_date` (data valor), `description`, `amount` (com sinal, ponto decimal), `type` (`debit`/`credit`) e `source` (PDF de origem). Detalhes na [tabela em inglês](#csv-format).
+UTF-8, separado por vírgulas, com cabeçalho: `date` (data de movimento), `value_date` (data valor), `description`, `amount` (com sinal, ponto decimal), `balance` (saldo após o movimento), `type` (`debit`/`credit`) e `source` (PDF de origem). Detalhes na [tabela em inglês](#csv-format).
 
 ### Privacidade
 
