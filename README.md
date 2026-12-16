@@ -1,4 +1,4 @@
-# moey-pdf2csv
+# moey-pdf2qif-csv
 
 💸 Converts **moey!** bank statements from PDF to **CSV** (or QIF), ready to import into personal finance tools such as [Firefly III](https://www.firefly-iii.org/) or [Actual Budget](https://actualbudget.org/).
 
@@ -26,8 +26,8 @@
 ### Installation
 
 ```sh
-git clone https://github.com/DiogoMatos00/moey-pdf2csv.git
-cd moey-pdf2csv
+git clone https://github.com/DiogoMatos00/moey-pdf2qif-csv.git
+cd moey-pdf2qif-csv
 pip install -r requirements.txt
 ```
 
@@ -101,8 +101,8 @@ UTF-8, comma-separated, with a header row:
 ### Instalação
 
 ```sh
-git clone https://github.com/DiogoMatos00/moey-pdf2csv.git
-cd moey-pdf2csv
+git clone https://github.com/DiogoMatos00/moey-pdf2qif-csv.git
+cd moey-pdf2qif-csv
 pip install -r requirements.txt
 ```
 
