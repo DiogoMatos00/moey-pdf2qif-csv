@@ -1,44 +1,146 @@
 # moey-pdf2csv
 
-### 🇵🇹 Português
+💸 Converts **moey!** bank statements from PDF to **CSV** (or QIF), ready to import into personal finance tools such as [Firefly III](https://www.firefly-iii.org/) or [Actual Budget](https://actualbudget.org/).
 
-Converte extratos bancários em PDF do banco moey! para CSV (ou QIF), para importar em ferramentas financeiras como o [Firefly III](https://www.firefly-iii.org/) ou o [Actual Budget](https://actualbudget.org/).
+🇬🇧 [English](#english) · 🇵🇹 [Português](#português)
 
-## Uso
+> Based on [**moey-pdf2qif**](https://github.com/aquelemiguel/moey-pdf2qif) by [Miguel Mano (@aquelemiguel)](https://github.com/aquelemiguel). See [Credits](#credits).
 
-1. Instalar as dependências: `pip install -r requirements.txt`.
-2. Copiar o(s) extrato(s) em PDF para a pasta `in`, na raiz do projeto.
-3. Correr `python3 script.py`. Opções:
-   - `--merge` junta todos os extratos num só ficheiro (`out/merged.csv`), ordenado por data;
-   - `--format qif` gera QIF em vez de CSV;
-   - `--in <pasta>` / `--out <pasta>` mudam as pastas de entrada e saída.
-4. O resultado fica na pasta `out`.
+---
 
-### 🇬🇧 English
+## English
 
-Converts PDF bank statements from the moey! bank to CSV (or QIF), for importing into finance tools such as [Firefly III](https://www.firefly-iii.org/) or [Actual Budget](https://actualbudget.org/).
+### Features
 
-## Usage
+- Reads every transaction from one or more moey! PDF statements.
+- Writes a clean CSV: ISO dates, signed amounts, booking **and** value date, debit/credit type and the source file.
+- `--merge` combines several statements into one file, sorted by date.
+- QIF output is still available with `--format qif`.
+- **Runs fully offline:** your statements never leave your machine.
 
-1. Install the dependencies: `pip install -r requirements.txt`.
-2. Copy the PDF statement(s) to the `in` folder, in the project's root.
-3. Run `python3 script.py`. Options:
-   - `--merge` writes all statements into one file (`out/merged.csv`), sorted by date;
-   - `--format qif` writes QIF instead of CSV;
-   - `--in <folder>` / `--out <folder>` change the input and output folders.
-4. The result is in the `out` folder.
+### Requirements
 
-## CSV format
+- Python 3.10 or newer
+- [PyMuPDF](https://pymupdf.readthedocs.io/) (installed below)
+
+### Installation
+
+```sh
+git clone https://github.com/DiogoMatos00/moey-pdf2csv.git
+cd moey-pdf2csv
+pip install -r requirements.txt
+```
+
+### Usage
+
+1. Download your statement(s) from the moey! app as PDF.
+2. Copy them into the `in/` folder.
+3. Run:
+
+   ```sh
+   python3 script.py
+   ```
+
+4. Find the result in the `out/` folder: one `.csv` per PDF.
+
+#### Options
+
+| Option | Description | Default |
+|---|---|---|
+| `--merge` | Write all statements into a single `out/merged.csv`, sorted by date | off |
+| `--format csv\|qif` | Output format | `csv` |
+| `--in <folder>` | Folder with the PDF statements | `in` |
+| `--out <folder>` | Folder for the output files | `out` |
+
+Examples:
+
+```sh
+python3 script.py --merge                 # one CSV with every statement
+python3 script.py --format qif            # QIF instead of CSV
+python3 script.py --in ~/Downloads --out ~/finance
+```
+
+The script exits with a non-zero code if no PDFs are found or a file can't be read, so it can be used in other scripts.
+
+### CSV format
 
 UTF-8, comma-separated, with a header row:
 
-| column | example | notes |
+| Column | Example | Notes |
 |---|---|---|
-| `date` | `2025-02-01` | booking date (ISO 8601) |
-| `value_date` | `2025-02-03` | value date (ISO 8601) |
-| `description` | `COMPRA CONTINENTE LISBOA` | multi-line descriptions are joined |
-| `amount` | `-1234.56` | signed, dot as decimal separator |
+| `date` | `2025-02-01` | Booking date (ISO 8601) |
+| `value_date` | `2025-02-03` | Value date (ISO 8601) |
+| `description` | `COMPRA CONTINENTE LISBOA` | Multi-line descriptions are joined into one line |
+| `amount` | `-1234.56` | Signed, dot as decimal separator |
 | `type` | `debit` | `debit` or `credit` |
-| `source` | `extrato-2025-02.pdf` | the PDF the transaction came from |
+| `source` | `extrato-2025-02.pdf` | The PDF the transaction came from |
 
-The `in/` and `out/` folders are ignored by git, so statements are never committed.
+### Privacy
+
+- Conversion is 100% local: no network calls, no telemetry.
+- `in/` and `out/` are ignored by git, so statements and converted files are never committed by accident.
+
+---
+
+## Português
+
+### Funcionalidades
+
+- Lê todos os movimentos de um ou mais extratos moey! em PDF.
+- Gera um CSV limpo: datas ISO, valores com sinal, data de movimento **e** data valor, tipo débito/crédito e o ficheiro de origem.
+- `--merge` junta vários extratos num só ficheiro, ordenado por data.
+- Continua a ser possível gerar QIF com `--format qif`.
+- **Funciona totalmente offline:** os extratos nunca saem do teu computador.
+
+### Requisitos
+
+- Python 3.10 ou superior
+- [PyMuPDF](https://pymupdf.readthedocs.io/) (instalado abaixo)
+
+### Instalação
+
+```sh
+git clone https://github.com/DiogoMatos00/moey-pdf2csv.git
+cd moey-pdf2csv
+pip install -r requirements.txt
+```
+
+### Uso
+
+1. Descarregar o(s) extrato(s) em PDF na app moey!.
+2. Copiá-los para a pasta `in/`.
+3. Correr:
+
+   ```sh
+   python3 script.py
+   ```
+
+4. O resultado fica na pasta `out/`: um `.csv` por cada PDF.
+
+#### Opções
+
+| Opção | Descrição | Por omissão |
+|---|---|---|
+| `--merge` | Junta todos os extratos num único `out/merged.csv`, ordenado por data | desligado |
+| `--format csv\|qif` | Formato de saída | `csv` |
+| `--in <pasta>` | Pasta com os extratos em PDF | `in` |
+| `--out <pasta>` | Pasta para os ficheiros gerados | `out` |
+
+### Formato do CSV
+
+UTF-8, separado por vírgulas, com cabeçalho: `date` (data de movimento), `value_date` (data valor), `description`, `amount` (com sinal, ponto decimal), `type` (`debit`/`credit`) e `source` (PDF de origem). Detalhes na [tabela em inglês](#csv-format).
+
+### Privacidade
+
+- A conversão é 100% local: sem chamadas à rede nem telemetria.
+- As pastas `in/` e `out/` são ignoradas pelo git, por isso os extratos nunca são publicados por engano.
+
+---
+
+## Credits
+
+This project is a fork of [**moey-pdf2qif**](https://github.com/aquelemiguel/moey-pdf2qif), created by [Miguel Mano (@aquelemiguel)](https://github.com/aquelemiguel), who wrote the original moey! statement parser and QIF export. This fork adds CSV export, more robust parsing and the command-line options above. Thank you, Miguel! 🙏
+
+Este projeto é um fork do [**moey-pdf2qif**](https://github.com/aquelemiguel/moey-pdf2qif), criado por [Miguel Mano (@aquelemiguel)](https://github.com/aquelemiguel), autor do parser original dos extratos moey! e da exportação para QIF.
+
+*moey! is a trademark of its owner. This project is not affiliated with or endorsed by moey!.*
