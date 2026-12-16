@@ -169,3 +169,8 @@ poetry.toml
 
 # LSP config files
 pyrightconfig.json
+# Bank statements and converted output (keep only the placeholders)
+in/*
+!in/.gitkeep
+out/*
+!out/.gitkeep

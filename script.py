@@ -1,93 +1,72 @@
-import os
-import re
+import argparse
 import sys
-from pymupdf import pymupdf, Page, Document
-from dataclasses import dataclass
-from parsers.qif import export_qif
 from pathlib import Path
 
-@dataclass
-class Tx:
-  date: str
-  description: str
-  amount: float
+from parsers.csv_export import export_csv
+from parsers.moey import Tx, parse_lines
+from parsers.qif import export_qif
 
-DATE_PATTERN = re.compile(r"(\d{2}-\d{2}-\d{4})\s*/\s*(\d{2}-\d{2}-\d{4})")
-AMOUNT_PATTERN = re.compile(r"(.+?)\s*(\+|-)")
+EXPORTERS = {"csv": export_csv, "qif": export_qif}
 
-def parse_page(page: Page) -> list[Tx]:
-  lines = [l.strip() for l in page.get_text().splitlines()]
+
+def parse_pdf(path: Path) -> list[Tx]:
+  import pymupdf
+
   txs = []
-  i = 0
-  
-  while i < len(lines):
-    date_match = re.match(DATE_PATTERN, lines[i])
-
-    if not date_match:
-      i += 1
-      continue
-
-    account_date, _ = date_match.groups()
-    i += 1
-    
-    desc = lines[i]
-    i += 1
-
-    while True:
-      amount_match = re.match(AMOUNT_PATTERN, lines[i])
-
-      if amount_match:
-        break
-      
-      desc += " " + lines[i]
-      i += 1
-
-    amount_match = re.match(AMOUNT_PATTERN, lines[i])
-
-    if not amount_match:
-      i += 1
-      continue
-
-    raw_amount, sign = amount_match.groups()
-    amount = float(raw_amount.replace(".", "").replace(",", "."))
-
-    if sign == "-":
-      amount = -amount
-
-    txs.append(Tx(account_date, desc.strip(), amount))
-    i += 1
-
+  with pymupdf.open(path) as doc:
+    for page in doc:
+      txs.extend(parse_lines(page.get_text().splitlines(), source=path.name))
   return txs
 
 
-def parse_doc(doc: Document) -> list[Tx]:
-  txs = []
-  for page in doc:
-    txs.extend(parse_page(page))
-  return txs
+def main(argv: list[str] | None = None) -> int:
+  parser = argparse.ArgumentParser(description="Convert moey! PDF statements to CSV or QIF.")
+  parser.add_argument("--merge", action="store_true", help="write all statements into one file")
+  parser.add_argument("--format", choices=EXPORTERS, default="csv", help="output format (default: csv)")
+  parser.add_argument("--in", dest="in_dir", default="in", help="folder with the PDFs (default: in)")
+  parser.add_argument("--out", dest="out_dir", default="out", help="output folder (default: out)")
+  args = parser.parse_args(argv)
 
-def main():
-  txs = []
-  os.makedirs("out", exist_ok=True)
+  in_dir, out_dir = Path(args.in_dir), Path(args.out_dir)
+  export = EXPORTERS[args.format]
 
-  for f_path in Path("in").glob("*.pdf"):
+  pdfs = sorted(in_dir.glob("*.pdf"))
+  if not pdfs:
+    print(f"No PDF files found in {in_dir}/", file=sys.stderr)
+    return 1
+
+  out_dir.mkdir(parents=True, exist_ok=True)
+  merged: list[Tx] = []
+  failed = 0
+
+  for pdf in pdfs:
     try:
-      with pymupdf.open(f_path) as doc:
-        f_txs = parse_doc(doc)
-      
-      if "--merge" in sys.argv:
-        txs.extend(f_txs)
-      else:
-        out_path = f"out/{f_path.stem}.qif"
-        export_qif(f_txs, out_path)
-        print(f"✅ Exported {out_path}!")
-
+      txs = parse_pdf(pdf)
     except Exception as e:
-      print(f"Skipped {f_path}: {e}")
+      print(f"❌ Skipped {pdf.name}: {e}", file=sys.stderr)
+      failed += 1
+      continue
 
-  if "--merge" in sys.argv:
-    export_qif(txs, "out/merged.qif")
-    print("✅ Exported out/merged.qif!")
+    if not txs:
+      print(f"⚠️  No transactions found in {pdf.name} (is it a moey! statement?)", file=sys.stderr)
+      failed += 1
+      continue
+
+    if args.merge:
+      merged.extend(txs)
+    else:
+      out_path = out_dir / f"{pdf.stem}.{args.format}"
+      export(txs, str(out_path))
+      print(f"✅ Exported {out_path} ({len(txs)} transactions)")
+
+  if args.merge and merged:
+    merged.sort(key=lambda tx: tx.date)
+    out_path = out_dir / f"merged.{args.format}"
+    export(merged, str(out_path))
+    print(f"✅ Exported {out_path} ({len(merged)} transactions)")
+
+  return 1 if failed else 0
+
 
 if __name__ == "__main__":
-  main()
+  sys.exit(main())
